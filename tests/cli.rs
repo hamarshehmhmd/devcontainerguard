@@ -16,6 +16,33 @@ fn run(args: &[&str]) -> (i32, String, String) {
 const INSECURE: &str = "tests/fixtures/insecure/.devcontainer/devcontainer.json";
 
 #[test]
+fn quiet_only_removes_the_human_summary() {
+    let (code, normal, err) = run(&[INSECURE]);
+    let (findings, summary) = normal.split_once("\n\n").unwrap();
+    assert!(summary.contains("problem(s)"));
+    let (quiet_code, quiet, quiet_err) = run(&["--quiet", INSECURE]);
+    assert_eq!(quiet, format!("{findings}\n"));
+    assert_eq!((quiet_code, quiet_err), (code, err));
+
+    let (code, clean, _) = run(&["-q", "tests/fixtures/secure"]);
+    assert_eq!(code, 0);
+    assert!(clean.is_empty());
+}
+
+#[test]
+fn quiet_preserves_other_formats_and_errors() {
+    for format in ["json", "sarif", "github"] {
+        assert_eq!(
+            run(&["-q", "-f", format, INSECURE]),
+            run(&["-f", format, INSECURE])
+        );
+    }
+    let (code, _, err) = run(&["--quiet", "tests/fixtures/broken.json"]);
+    assert_eq!(code, 2);
+    assert!(err.contains("invalid JSONC"));
+}
+
+#[test]
 fn exit_codes() {
     assert_eq!(run(&[INSECURE]).0, 1);
     assert_eq!(run(&["tests/fixtures/secure"]).0, 0);

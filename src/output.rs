@@ -6,12 +6,11 @@ use serde_json::json;
 
 const DOCS: &str = "https://github.com/hamarshehmhmd/devcontainerguard/blob/main/docs/rules.md";
 
-pub fn human(reports: &[FileReport]) -> String {
+/// Render just the finding lines, without a separator or summary.
+pub fn human_findings(reports: &[FileReport]) -> String {
     let mut out = String::new();
-    let mut total = 0;
     for r in reports {
         for f in &r.findings {
-            total += 1;
             let loc = format!("{}:{}:{}", r.path, f.line, f.column);
             out.push_str(&format!(
                 "{loc:<44}  {:<7}  {}  {}\n",
@@ -21,6 +20,12 @@ pub fn human(reports: &[FileReport]) -> String {
             ));
         }
     }
+    out
+}
+
+pub fn human(reports: &[FileReport]) -> String {
+    let mut out = human_findings(reports);
+    let total: usize = reports.iter().map(|r| r.findings.len()).sum();
     let count = |s: Severity| {
         reports
             .iter()

@@ -69,6 +69,7 @@ cargo install --git https://github.com/hamarshehmhmd/devcontainerguard
 devcontainerguard                                  # recursively lint ./ (devcontainer.json, .devcontainer.json, devcontainer-feature.json)
 devcontainerguard .devcontainer/devcontainer.json  # specific files or directories
 devcontainerguard -f sarif > results.sarif         # SARIF for code scanning
+devcontainerguard --quiet                          # -q: human findings only; exit codes unchanged
 devcontainerguard -f github                        # ::error file=...,line=...,col=... annotations
 devcontainerguard --fail-on error                  # only fail on errors (default: warning)
 devcontainerguard --ignore DCG016                  # disable a rule
